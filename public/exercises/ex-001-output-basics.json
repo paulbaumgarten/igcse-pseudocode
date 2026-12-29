@@ -1,0 +1,23 @@
+{
+  "id": "ex-001-output-basics",
+  "title": "Output Basics",
+  "prompt": "Declare a STRING variable Name, assign it the value \"Ada\", then output two lines: first \"Hello\", second the value of Name.",
+  "starterCode": "// Write your solution below\n",
+  "hints": ["Use DECLARE Name : STRING", "Use OUTPUT for each line"],
+  "tests": [
+    {
+      "id": "t1",
+      "name": "Prints expected output",
+      "visible": true,
+      "input": [],
+      "expectOutputLines": ["Hello", "Ada"],
+      "expectVars": [
+        { "name": "Name", "expected": "Ada" }
+      ]
+    }
+  ],
+  "settings": {
+    "maxSteps": 1000,
+    "allowInputPrompt": true
+  }
+}

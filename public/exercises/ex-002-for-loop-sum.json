@@ -1,0 +1,33 @@
+{
+  "id": "ex-002-for-loop-sum",
+  "title": "Sum 1 to N",
+  "prompt": "INPUT an integer N. Calculate and OUTPUT the sum of numbers from 1 to N.",
+  "starterCode": "DECLARE N : INTEGER\nDECLARE Total : INTEGER\nINPUT N\n// complete the program\n",
+  "hints": ["Use FOR i <- 1 TO N", "Initialise Total before loop"],
+  "tests": [
+    {
+      "id": "t1",
+      "name": "N=5",
+      "visible": true,
+      "input": ["5"],
+      "expectOutputLines": ["15"],
+      "expectVars": [
+        { "name": "Total", "expected": 15 }
+      ]
+    },
+    {
+      "id": "t2",
+      "name": "N=10",
+      "visible": true,
+      "input": ["10"],
+      "expectOutputLines": ["55"],
+      "expectVars": [
+        { "name": "Total", "expected": 55 }
+      ]
+    }
+  ],
+  "settings": {
+    "maxSteps": 1000,
+    "allowInputPrompt": true
+  }
+}

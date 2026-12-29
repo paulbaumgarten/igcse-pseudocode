@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "exercises": [
+    {
+      "id": "ex-001-output-basics",
+      "title": "Output Basics",
+      "file": "ex-001-output-basics.json",
+      "difficulty": "easy",
+      "tags": ["output", "variables"]
+    },
+    {
+      "id": "ex-002-for-loop-sum",
+      "title": "Sum 1 to N",
+      "file": "ex-002-for-loop-sum.json",
+      "difficulty": "easy",
+      "tags": ["for", "integer"]
+    }
+  ]
+}
