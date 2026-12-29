@@ -29,7 +29,6 @@ export const App = () => {
   const settings = useMemo(() => loadSettings(), []);
 
   const [code, setCode] = useState(DEFAULT_CODE);
-  const [input, setInput] = useState("");
   const [diagnostics, setDiagnostics] = useState<Diagnostic[]>([]);
   const [outputLines, setOutputLines] = useState<string[]>([]);
   const [steps, setSteps] = useState<StepEvent[]>([]);
@@ -119,7 +118,12 @@ export const App = () => {
 
   const handleRun = (): void => {
     stopPlaybackTimer();
-    const result = runProgram(code, input);
+    const result = runProgram(code, {
+      requestInput: (variableName, line) => {
+        const response = window.prompt(`Line ${line}: INPUT ${variableName}`, "");
+        return response ?? "";
+      }
+    });
     if (!result.ok) {
       setDiagnostics(result.diagnostics);
       setOutputLines([]);
@@ -138,7 +142,12 @@ export const App = () => {
   const handleStep = (): void => {
     if (steps.length === 0 || currentStepIndex >= steps.length - 1) {
       // if no run yet or finished, run first in step mode
-      const result = runProgram(code, input);
+      const result = runProgram(code, {
+        requestInput: (variableName, line) => {
+          const response = window.prompt(`Line ${line}: INPUT ${variableName}`, "");
+          return response ?? "";
+        }
+      });
       if (!result.ok) {
         setDiagnostics(result.diagnostics);
         return;
@@ -157,7 +166,6 @@ export const App = () => {
   const handleNew = (): void => {
     stopPlaybackTimer();
     setCode(DEFAULT_CODE);
-    setInput("");
     setOutputLines([]);
     setSteps([]);
     setCurrentStepIndex(-1);
@@ -169,7 +177,6 @@ export const App = () => {
     const payload = {
       version: 1,
       code,
-      input,
       exerciseId: activeExercise?.id
     };
     downloadTextFile("igcse-project.json", JSON.stringify(payload, null, 2));
@@ -177,7 +184,7 @@ export const App = () => {
 
   const handleSaveBrowser = async (): Promise<void> => {
     if (!projectId) {
-      const created = await createProject(activeExercise?.title ?? "Untitled Project", code, input, activeExercise?.id);
+      const created = await createProject(activeExercise?.title ?? "Untitled Project", code, "", activeExercise?.id);
       setProjectId(created.id);
       window.alert("Saved to browser.");
       return;
@@ -185,7 +192,7 @@ export const App = () => {
 
     const existing = await getProject(projectId);
     if (!existing) {
-      const created = await createProject(activeExercise?.title ?? "Untitled Project", code, input, activeExercise?.id);
+      const created = await createProject(activeExercise?.title ?? "Untitled Project", code, "", activeExercise?.id);
       setProjectId(created.id);
       window.alert("Saved to browser.");
       return;
@@ -194,7 +201,7 @@ export const App = () => {
     await saveProject({
       ...existing,
       code,
-      input,
+      input: "",
       exerciseId: activeExercise?.id
     });
     window.alert("Saved to browser.");
@@ -224,7 +231,6 @@ export const App = () => {
     const chosen = projects.sort((a, b) => b.updatedAt - a.updatedAt)[index];
     setProjectId(chosen.id);
     setCode(chosen.code);
-    setInput(chosen.input);
     setOutputLines([]);
     setSteps([]);
     setCurrentStepIndex(-1);
@@ -249,7 +255,6 @@ export const App = () => {
     try {
       const parsed = JSON.parse(text) as { code?: string; input?: string; exerciseId?: string };
       if (parsed.code) setCode(parsed.code);
-      if (typeof parsed.input === "string") setInput(parsed.input);
       if (parsed.exerciseId && exerciseIndex) {
         const record = exerciseIndex.exercises.find((e) => e.id === parsed.exerciseId);
         if (record) {
@@ -287,7 +292,6 @@ export const App = () => {
     const progress = await loadExerciseProgress(exercise.id);
     setActiveExercise(exercise);
     setCode(progress?.code ?? exercise.starterCode);
-    setInput("");
     setOutputLines([]);
     setSteps([]);
     setCurrentStepIndex(-1);
@@ -339,16 +343,6 @@ export const App = () => {
             syntaxHighlighting={syntaxHighlighting}
           />
 
-          <div className="input-block">
-            <label htmlFor="program-input">Input (one line per INPUT):</label>
-            <textarea
-              id="program-input"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              rows={4}
-              placeholder="Type input lines here"
-            />
-          </div>
         </section>
 
         <section className="right-pane">

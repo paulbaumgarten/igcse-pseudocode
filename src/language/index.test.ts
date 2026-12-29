@@ -14,7 +14,7 @@ describe("IGCSE language compile", () => {
   });
 
   it("runs simple program", () => {
-    const result = runProgram("DECLARE X : INTEGER\nX <- 2\nOUTPUT X", "");
+    const result = runProgram("DECLARE X : INTEGER\nX <- 2\nOUTPUT X", { input: "" });
     expect(result.ok).toBe(true);
     if (result.ok) expect(result.outputLines).toEqual(["2"]);
   });

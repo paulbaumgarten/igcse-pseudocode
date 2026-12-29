@@ -17,6 +17,11 @@ export type RunResult =
   | { ok: true; diagnostics: []; outputLines: string[]; steps: StepEvent[]; finalVariables: Record<string, unknown> }
   | { ok: false; diagnostics: Diagnostic[] };
 
+type RunProgramOptions = {
+  input?: string;
+  requestInput?: (variableName: string, line: number) => string;
+};
+
 const toDiagnostic = (error: unknown): Diagnostic => {
   if (error instanceof LexError || error instanceof ParseError || error instanceof SemanticError) {
     return { line: error.line, column: error.column, severity: "error", message: error.message };
@@ -38,12 +43,16 @@ export const compile = (code: string): CompileResult => {
   }
 };
 
-export const runProgram = (code: string, input: string): RunResult => {
+export const runProgram = (code: string, options?: RunProgramOptions): RunResult => {
   const compiled = compile(code);
   if (!compiled.ok) return compiled;
 
   try {
-    const result = interpret(compiled.program, { inputLines: input.split("\n") });
+    const input = options?.input ?? "";
+    const result = interpret(compiled.program, {
+      inputLines: input.length > 0 ? input.split("\n") : [],
+      requestInput: options?.requestInput
+    });
     return {
       ok: true,
       diagnostics: [],

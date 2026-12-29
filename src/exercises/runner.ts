@@ -3,7 +3,7 @@ import { Exercise, TestResult } from "./schema";
 
 export const runExerciseTests = (exercise: Exercise, code: string): TestResult[] => {
   return exercise.tests.map((test) => {
-    const result = runProgram(code, test.input.join("\n"));
+    const result = runProgram(code, { input: test.input.join("\n") });
     if (!result.ok) {
       return {
         testId: test.id,

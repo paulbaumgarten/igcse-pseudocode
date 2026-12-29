@@ -8,6 +8,7 @@ import { createStepCollector } from "./step-events";
 
 type RunOptions = {
   inputLines?: string[];
+  requestInput?: (variableName: string, line: number) => string;
 };
 
 type RunResult = {
@@ -22,6 +23,7 @@ type RuntimeContext = {
   outputLines: string[];
   inputs: string[];
   inputIndex: number;
+  requestInput?: (variableName: string, line: number) => string;
   procedures: Map<string, RoutineNode & { kind: "Procedure" }>;
   functions: Map<string, RoutineNode & { kind: "Function" }>;
   collector: ReturnType<typeof createStepCollector>;
@@ -171,8 +173,15 @@ const executeStatement = (stmt: StatementNode, ctx: RuntimeContext): void => {
       return;
     case "Input":
       withStep(ctx, stmt.line, stmt.kind, () => {
-        const next = ctx.inputs[ctx.inputIndex] ?? "";
-        ctx.inputIndex += 1;
+        let next: string;
+        if (ctx.inputIndex < ctx.inputs.length) {
+          next = ctx.inputs[ctx.inputIndex] ?? "";
+          ctx.inputIndex += 1;
+        } else if (ctx.requestInput) {
+          next = ctx.requestInput(stmt.name, stmt.line);
+        } else {
+          next = "";
+        }
         ctx.env.assign(stmt.name, next);
       });
       return;
@@ -322,6 +331,7 @@ export const interpret = (program: ProgramNode, options?: RunOptions): RunResult
     outputLines: [],
     inputs: options?.inputLines ?? [],
     inputIndex: 0,
+    requestInput: options?.requestInput,
     procedures: new Map(),
     functions: new Map(),
     collector,
