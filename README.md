@@ -1,6 +1,6 @@
 # IGCSE Pseudocode IDE
 
-Web-based IDE for Cambridge IGCSE Computer Science 0478 (2026) pseudocode.
+Web-based IDE for Cambridge IGCSE Computer Science 0478 (2026) pseudocode
 
 ## Features implemented
 
